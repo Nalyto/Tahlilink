@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, BookOpen, CalendarDays, Check, Clock3, Flower2, Heart, MapPin, Menu, MoveUpRight, ShieldCheck, Sparkles, X } from "lucide-react";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
 
@@ -24,6 +24,13 @@ export default function Home() {
   const [publishedEditUrl, setPublishedEditUrl] = useState("");
   const [publishError, setPublishError] = useState("");
   const selectedTemplate = useMemo(() => templates.find((item) => item.id === template)!, [template]);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("create") === "1") {
+      setShowBuilder(true);
+      window.history.replaceState({}, "", window.location.pathname + window.location.hash);
+    }
+  }, []);
   function update(key: keyof typeof form, value: string) { setForm((current) => ({ ...current, [key]: value })); }
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -37,8 +44,12 @@ export default function Home() {
       const totalImageBytes = (coverFile?.size || 0) + galleryFiles.reduce((sum, file) => sum + file.size, 0);
       if (totalImageBytes > 4 * 1024 * 1024) throw new Error("Ukuran total foto maksimal 4 MB agar proses upload stabil.");
       const supabase = getSupabaseBrowser();
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) { window.location.href = "/login"; return; }
+      let { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        const refreshed = await supabase.auth.refreshSession();
+        session = refreshed.data.session;
+      }
+      if (!session) throw new Error("Sesi login belum terbaca. Silakan login ulang, lalu kembali ke dashboard untuk membuat undangan.");
       const response = await fetch("/api/invitations", { method: "POST", body: payload, headers: { Authorization: "Bearer " + session.access_token } });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Undangan belum berhasil diterbitkan.");
