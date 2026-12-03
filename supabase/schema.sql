@@ -42,3 +42,6 @@ values ('invitation-media', 'invitation-media', true, 5242880, array['image/jpeg
 on conflict (id) do update set public = true, file_size_limit = 5242880, allowed_mime_types = array['image/jpeg','image/png','image/webp'];
 
 alter table public.invitations add column if not exists edit_token text;
+
+-- Cover photo is optional; invitations without uploaded photos must still publish.
+alter table public.invitations alter column cover_image_url drop not null;
