@@ -67,6 +67,7 @@ export async function POST(request: NextRequest) {
       layout_id: layout,
       primary_color: safeColor(form.get("primaryColor"), "#173E33"),
       accent_color: safeColor(form.get("accentColor"), "#B89A62"),
+      moment_label: String(form.get("momentLabel") || "Momen spesial").trim().slice(0, 40) || "Momen spesial",
       opening_text: String(form.get("openingText") || "").trim().slice(0, 500),
       invitation_text: String(form.get("invitationText") || "").trim().slice(0, 1000),
       quote_text: String(form.get("quoteText") || "").trim().slice(0, 500),
