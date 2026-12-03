@@ -41,7 +41,7 @@ export default async function InvitationPage({ params, searchParams }: { params:
           <div className="mx-auto my-6 h-px w-20" style={{ backgroundColor: accent }}/>
           {data.opening_text && <p className="mb-6 whitespace-pre-line text-sm leading-7 opacity-80">{data.opening_text}</p>}
           <p className="font-display text-2xl italic sm:text-3xl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
-          {guestName && <p className="mt-8 text-sm opacity-80">Kepada Yth. {guestName}</p>}
+          {guestName && <div className="mx-auto mt-8 max-w-md rounded-2xl border px-5 py-4" style={{borderColor:`${accent}88`,backgroundColor:`${accent}18`}}><p className="text-[9px] uppercase tracking-[.25em]" style={{color:accent}}>Undangan khusus untuk</p><p className="mt-2 font-display text-2xl">{guestName}</p></div>}
           <p className="mt-8 text-[10px] uppercase tracking-[.25em] opacity-60">{data.moment_label || "Momen spesial"}</p>
           <h1 className="mt-3 font-display text-3xl leading-tight sm:text-4xl">{data.deceased_name}</h1>
           {data.host_name && <p className="mt-3 text-sm opacity-65">{data.host_name}</p>}
@@ -54,10 +54,11 @@ export default async function InvitationPage({ params, searchParams }: { params:
             <div className="flex items-start gap-4 rounded-2xl border border-current/10 bg-white/5 p-4"><MapPin className="mt-1 shrink-0" style={{ color: accent }} size={19}/><div><p className="text-[9px] uppercase tracking-[.2em] opacity-55">Lokasi acara</p><p className="mt-1 text-sm font-semibold">{data.venue_name}</p>{data.address && <p className="mt-1 text-xs leading-5 opacity-65">{data.address}</p>}{mapsUrl && <a className="mt-3 inline-flex rounded-full px-4 py-2 text-xs font-semibold" style={{ backgroundColor: accent, color: primary }} href={mapsUrl} target="_blank" rel="noreferrer">Buka lokasi di Google Maps</a>}</div></div>
           </div>
           {data.quote_text && <p className="mt-9 whitespace-pre-line font-display text-base italic opacity-75">“{data.quote_text}”</p>}
-          {guestName && guestToken && <GuestRsvpPanel token={guestToken} guestName={guestName} />}
           <p className="mt-7 whitespace-pre-line text-xs leading-6 opacity-65">{data.closing_text || "Merupakan kebahagiaan bagi kami apabila Anda berkenan hadir dan berbagi momen bersama."}</p>
           <div className="mx-auto my-7 h-px w-20" style={{ backgroundColor: accent }}/>
           <p className="text-xs opacity-65">Salam hangat,</p><p className="mt-1 font-display text-lg">{data.host_name || "Penyelenggara"}</p>
+          {guestName && guestToken && <GuestRsvpPanel token={guestToken} guestName={guestName} />}
+          {!guestToken && <p className="mt-8 rounded-xl border border-current/20 p-4 text-xs leading-6 opacity-75">Untuk mengisi konfirmasi kehadiran, silakan buka undangan melalui link personal yang dikirimkan khusus kepada Anda.</p>}
           <a href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noreferrer" className="mt-8 inline-flex rounded-full px-6 py-3 text-sm font-semibold" style={{ backgroundColor: accent, color: primary }}>Bagikan undangan</a>
         </div>
         {gallery.length > 0 && <section className="bg-white px-5 py-9 sm:px-10"><div className="mb-5 flex items-center justify-center gap-2 text-sm font-semibold" style={{ color: primary }}><Images size={18}/> Galeri momen</div><div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{gallery.map((url: string, index: number) => <img key={url + index} src={url} alt={`Galeri foto ${index + 1}`} className="aspect-square w-full rounded-xl object-cover"/>)}</div></section>}
