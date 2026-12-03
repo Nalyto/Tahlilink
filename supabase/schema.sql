@@ -81,3 +81,6 @@ create index if not exists guest_rsvps_response_idx on public.guest_rsvps(respon
 alter table public.invitation_guests enable row level security;
 alter table public.guest_rsvps enable row level security;
 -- All reads/writes are performed by server routes after owner/token validation.
+
+-- Optional editable wording shown above each invited guest name.
+alter table public.invitations add column if not exists guest_label text not null default 'Undangan khusus untuk';
