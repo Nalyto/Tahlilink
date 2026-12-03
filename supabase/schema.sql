@@ -52,3 +52,32 @@ alter table public.invitations add column if not exists moment_label text defaul
 -- Account ownership for invitation dashboard.
 alter table public.invitations add column if not exists owner_id uuid references auth.users(id) on delete set null;
 create index if not exists invitations_owner_created_idx on public.invitations (owner_id, created_at desc);
+
+-- T.E.M.U guest management and RSVP
+create table if not exists public.invitation_guests (
+  id uuid primary key default gen_random_uuid(),
+  invitation_id uuid not null references public.invitations(id) on delete cascade,
+  guest_name text not null,
+  phone text not null default '',
+  group_name text not null default 'Umum',
+  guest_token text not null unique default encode(gen_random_bytes(16), 'hex'),
+  delivery_status text not null default 'not_sent' check (delivery_status in ('not_sent','sent')),
+  sent_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists invitation_guests_invitation_idx on public.invitation_guests(invitation_id, created_at desc);
+create table if not exists public.guest_rsvps (
+  id uuid primary key default gen_random_uuid(),
+  guest_id uuid not null unique references public.invitation_guests(id) on delete cascade,
+  response text not null check (response in ('attending','not_attending')),
+  guest_count integer not null default 1 check (guest_count between 0 and 20),
+  message text not null default '',
+  source text not null default 'guest' check (source in ('guest','owner')),
+  arrived_at timestamptz,
+  updated_at timestamptz not null default now()
+);
+create index if not exists guest_rsvps_response_idx on public.guest_rsvps(response);
+alter table public.invitation_guests enable row level security;
+alter table public.guest_rsvps enable row level security;
+-- All reads/writes are performed by server routes after owner/token validation.
