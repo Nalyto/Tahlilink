@@ -45,3 +45,6 @@ alter table public.invitations add column if not exists edit_token text;
 
 -- Cover photo is optional; invitations without uploaded photos must still publish.
 alter table public.invitations alter column cover_image_url drop not null;
+
+-- Optional editable eyebrow label shown above the event title.
+alter table public.invitations add column if not exists moment_label text default 'Momen spesial';
