@@ -42,6 +42,7 @@ export async function POST(request: NextRequest) {
   }
 
   const slug = crypto.randomUUID().replace(/-/g, "").slice(0, 12);
+  const editToken = crypto.randomUUID() + crypto.randomUUID();
   try {
     const coverUrl = await uploadImage(supabase, form.get("cover"), slug, "cover");
     const galleryFiles = form.getAll("gallery").filter((item): item is File => item instanceof File && item.size > 0).slice(0, 8);
@@ -53,6 +54,7 @@ export async function POST(request: NextRequest) {
     const layout = ["classic", "editorial", "photo"].includes(String(form.get("layout"))) ? String(form.get("layout")) : "classic";
     const payload = {
       slug,
+      edit_token: editToken,
       deceased_name: deceased,
       host_name: String(form.get("host") || "").trim().slice(0, 180),
       event_type: event,
@@ -79,7 +81,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Undangan gagal disimpan: " + error.message }, { status: 500 });
     }
     const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || request.nextUrl.origin;
-    return NextResponse.json({ slug, url: `${baseUrl}/i/${slug}` }, { status: 201 });
+    return NextResponse.json({ slug, url: `${baseUrl}/i/${slug}`, editUrl: `${baseUrl}/edit/${slug}?key=${editToken}` }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Terjadi kesalahan saat mengunggah foto.";
     return NextResponse.json({ error: message }, { status: 400 });
