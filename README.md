@@ -2,39 +2,61 @@
 
 **Buat undangan, bagikan doa, satukan keluarga.**
 
-Tahlilink adalah konsep platform undangan digital mandiri untuk tahlilan, haul, doa bersama, yasinan, dan pengajian keluarga.
+Tahlilink adalah platform undangan digital mandiri untuk tahlilan, haul, doa bersama, yasinan, dan pengajian keluarga.
 
 ## Tech stack
 
 - Next.js 15 + React 19 + TypeScript
-- Tailwind CSS
-- Lucide React
-- Supabase (planned for persistence and media storage)
-- Vercel (planned deployment)
+- Tailwind CSS + Lucide React
+- Supabase PostgreSQL
+- Vercel (deployment)
 
 ## Local development
 
-```bash
-npm install
-npm run dev
-```
+1. Install dependencies:
 
-Buka http://localhost:3000.
+   ```bash
+   npm install
+   ```
 
-## Current MVP status
+2. Salin `.env.example` menjadi `.env.local`, lalu isi URL project Supabase dan service-role key.
+3. Jalankan SQL pada `supabase/schema.sql` melalui Supabase SQL Editor.
+4. Jalankan aplikasi:
+
+   ```bash
+   npm run dev
+   ```
+
+5. Buka http://localhost:3000.
+
+## MVP status
 
 - [x] Landing page responsif
-- [x] Islamic Modern Editorial visual direction
 - [x] Tiga pilihan template awal
-- [x] Form informasi undangan (prototipe front-end)
-- [ ] Live invitation preview and template rendering
-- [ ] Supabase database and storage
-- [ ] Publish unique invitation URL
-- [ ] WhatsApp share and QR code
-- [ ] Private edit token
+- [x] Form informasi undangan
+- [x] API untuk menyimpan dan menerbitkan undangan
+- [x] Halaman publik unik di `/i/[slug]`
+- [x] Tombol berbagi WhatsApp
+- [x] Petunjuk skema database dan environment
+- [ ] Live preview sebelum publish
+- [ ] QR Code undangan
+- [ ] Token privat untuk mengedit undangan
+- [ ] Dashboard pemilik undangan dan fitur hapus
 
-> Form saat ini masih prototipe front-end. Data belum disimpan atau dipublikasikan. Jangan masukkan data pribadi sensitif sebelum penyimpanan dan fitur keamanan diterapkan.
+## Environment variables
+
+| Variable | Kegunaan |
+| --- | --- |
+| `SUPABASE_URL` | URL project Supabase |
+| `SUPABASE_SERVICE_ROLE_KEY` | Kunci server untuk operasi database |
+| `NEXT_PUBLIC_SITE_URL` | URL publik aplikasi (opsional saat lokal) |
+
+**Security:** Jangan pernah menaruh `SUPABASE_SERVICE_ROLE_KEY` pada variable berawalan `NEXT_PUBLIC_`, mengirimkannya ke browser, atau meng-commit file `.env.local`. API menggunakan service-role key hanya di sisi server. RLS tetap aktif; pengunjung publik hanya dapat membaca undangan berstatus published.
 
 ## Design direction
 
-Forest green, ivory, muted gold, dan sage; judul serif editorial; ornamen geometris secukupnya; desain mobile-first.
+Islamic Modern Editorial: forest green, ivory, muted gold, dan sage; judul serif editorial; ornamen geometris secukupnya; desain mobile-first.
+
+## Important
+
+Jangan masukkan data pribadi sensitif sampai konfigurasi database, kebijakan akses, dan alur pengelolaan undangan sudah ditinjau.
