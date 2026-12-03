@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import { getRequestUser } from "@/lib/auth-server";
 
 export const runtime = "nodejs";
 
@@ -24,6 +25,8 @@ async function uploadImage(supabase: NonNullable<ReturnType<typeof getSupabaseAd
 }
 
 export async function POST(request: NextRequest) {
+  const user = await getRequestUser(request);
+  if (!user) return NextResponse.json({ error: "Login dulu untuk membuat dan menyimpan undangan." }, { status: 401 });
   const supabase = getSupabaseAdmin();
   if (!supabase) return NextResponse.json({ error: "Database belum dikonfigurasi. Periksa SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY." }, { status: 503 });
 
@@ -54,6 +57,7 @@ export async function POST(request: NextRequest) {
     const layout = ["classic", "editorial", "photo"].includes(String(form.get("layout"))) ? String(form.get("layout")) : "classic";
     const payload = {
       slug,
+      owner_id: user.id,
       edit_token: editToken,
       deceased_name: deceased,
       host_name: String(form.get("host") || "").trim().slice(0, 180),
