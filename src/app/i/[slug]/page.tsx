@@ -13,7 +13,7 @@ export default async function InvitationPage({ params, searchParams }: { params:
   if (!supabase) return <main className="flex min-h-screen items-center justify-center bg-[#f5f0e3] p-6 text-center"><div className="max-w-md"><h1 className="font-display text-3xl text-[#173E33]">T.E.M.U belum dikonfigurasi</h1><p className="mt-3 text-sm leading-7 text-gray-600">Hubungkan project ke Supabase untuk menampilkan undangan.</p></div></main>;
 
   const { data, error } = await supabase.from("invitations")
-    .select("slug,deceased_name,host_name,event_type,event_date,event_time,venue_name,address,maps_url,template_id,layout_id,primary_color,accent_color,opening_text,invitation_text,quote_text,closing_text,moment_label,cover_image_url,gallery_urls,status")
+    .select("slug,deceased_name,host_name,event_type,event_date,event_time,venue_name,address,maps_url,template_id,layout_id,primary_color,accent_color,opening_text,invitation_text,quote_text,closing_text,moment_label,guest_label,cover_image_url,gallery_urls,status")
     .eq("slug", slug).eq("status", "published").maybeSingle();
   if (error || !data) notFound();
   let guestName: string | null = null;
@@ -41,7 +41,7 @@ export default async function InvitationPage({ params, searchParams }: { params:
           <div className="mx-auto my-6 h-px w-20" style={{ backgroundColor: accent }}/>
           {data.opening_text && <p className="mb-6 whitespace-pre-line text-sm leading-7 opacity-80">{data.opening_text}</p>}
           <p className="font-display text-2xl italic sm:text-3xl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
-          {guestName && <div className="mx-auto mt-8 max-w-md rounded-2xl border px-5 py-4" style={{borderColor:`${accent}88`,backgroundColor:`${accent}18`}}><p className="text-[9px] uppercase tracking-[.25em]" style={{color:accent}}>Undangan khusus untuk</p><p className="mt-2 font-display text-2xl">{guestName}</p></div>}
+          {guestName && <div className="mx-auto mt-8 max-w-md rounded-2xl border px-5 py-4" style={{borderColor:`${accent}88`,backgroundColor:`${accent}18`}}><p className="text-[9px] uppercase tracking-[.25em]" style={{color:accent}}>{data.guest_label || "Undangan khusus untuk"}</p><p className="mt-2 font-display text-2xl">{guestName}</p></div>}
           <p className="mt-8 text-[10px] uppercase tracking-[.25em] opacity-60">{data.moment_label || "Momen spesial"}</p>
           <h1 className="mt-3 font-display text-3xl leading-tight sm:text-4xl">{data.deceased_name}</h1>
           {data.host_name && <p className="mt-3 text-sm opacity-65">{data.host_name}</p>}
