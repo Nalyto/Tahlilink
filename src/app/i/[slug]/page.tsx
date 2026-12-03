@@ -28,7 +28,7 @@ export default async function InvitationPage({ params }: { params: Promise<{ slu
     <main className="min-h-screen px-4 py-10 sm:py-16" style={{ backgroundColor: `${primary}18` }}>
       <article className="mx-auto max-w-2xl overflow-hidden rounded-[2rem] border bg-white shadow-2xl" style={{ borderColor: `${accent}88` }}>
         {data.cover_image_url && <div className={isPhotoLayout ? "h-80 sm:h-[430px]" : "h-64 sm:h-80"}><img src={data.cover_image_url} alt="Foto utama undangan" className="h-full w-full object-cover"/></div>}
-        <div className="px-6 py-12 text-center sm:px-14" style={{ backgroundColor: data.template_id === "ivory" ? "#f5f0e3" : data.template_id === "traditional" ? "#f0e5d6" : primary, color: data.template_id === "ivory" || data.template_id === "traditional" ? "#26352d" : "#f8f6ef" }}>
+        <div className={data.layout_id === "editorial" ? "px-6 py-12 text-left sm:px-14" : "px-6 py-12 text-center sm:px-14"} style={{ backgroundColor: primary, color: "#f8f6ef" }}>
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border" style={{ borderColor: accent, color: accent }}><Flower2 size={27}/></div>
           <p className="mt-7 text-[10px] uppercase tracking-[.3em]" style={{ color: accent }}>Digital invitation</p>
           <div className="mx-auto my-6 h-px w-20" style={{ backgroundColor: accent }}/>
