@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { CalendarDays, Clock3, Flower2, MapPin, Images } from "lucide-react";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import GuestRsvpPanel from "./GuestRsvpPanel";
 
 export const dynamic = "force-dynamic";
 const dateFormatter = new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -13,7 +14,7 @@ export default async function InvitationPage({ params }: { params: Promise<{ slu
   const { data, error } = await supabase.from("invitations")
     .select("slug,deceased_name,host_name,event_type,event_date,event_time,venue_name,address,maps_url,template_id,layout_id,primary_color,accent_color,opening_text,invitation_text,quote_text,closing_text,moment_label,cover_image_url,gallery_urls,status")
     .eq("slug", slug).eq("status", "published").maybeSingle();
-  if (error || !data) notFound();
+  if (error || !data) notFound();\n  let guestName: string | null = null;\n  if (guestToken) {\n    const { data: guest } = await supabase.from("invitation_guests").select("guest_name").eq("guest_token", guestToken).eq("invitation_id", (await supabase.from("invitations").select("id").eq("slug", slug).single()).data?.id || "").maybeSingle();\n    if (guest) guestName = guest.guest_name;\n  }
 
   const primary = /^#[0-9a-fA-F]{6}$/.test(data.primary_color || "") ? data.primary_color : "#173E33";
   const accent = /^#[0-9a-fA-F]{6}$/.test(data.accent_color || "") ? data.accent_color : "#B89A62";
@@ -34,7 +35,7 @@ export default async function InvitationPage({ params }: { params: Promise<{ slu
           <div className="mx-auto my-6 h-px w-20" style={{ backgroundColor: accent }}/>
           {data.opening_text && <p className="mb-6 whitespace-pre-line text-sm leading-7 opacity-80">{data.opening_text}</p>}
           <p className="font-display text-2xl italic sm:text-3xl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
-          <p className="mt-8 text-[10px] uppercase tracking-[.25em] opacity-60">{data.moment_label || "Momen spesial"}</p>
+          {guestName && <p className="mt-8 text-sm opacity-80">Kepada Yth. {guestName}</p>}\n          <p className="mt-8 text-[10px] uppercase tracking-[.25em] opacity-60">{data.moment_label || "Momen spesial"}</p>
           <h1 className="mt-3 font-display text-3xl leading-tight sm:text-4xl">{data.deceased_name}</h1>
           {data.host_name && <p className="mt-3 text-sm opacity-65">{data.host_name}</p>}
           <div className="mx-auto my-7 h-px w-20" style={{ backgroundColor: accent }}/>
@@ -45,7 +46,7 @@ export default async function InvitationPage({ params }: { params: Promise<{ slu
             {data.event_time && <div className="flex items-start gap-4 rounded-2xl border border-current/10 bg-white/5 p-4"><Clock3 className="mt-1 shrink-0" style={{ color: accent }} size={19}/><div><p className="text-[9px] uppercase tracking-[.2em] opacity-55">Waktu</p><p className="mt-1 text-sm font-semibold">{data.event_time} WIB</p></div></div>}
             <div className="flex items-start gap-4 rounded-2xl border border-current/10 bg-white/5 p-4"><MapPin className="mt-1 shrink-0" style={{ color: accent }} size={19}/><div><p className="text-[9px] uppercase tracking-[.2em] opacity-55">Lokasi acara</p><p className="mt-1 text-sm font-semibold">{data.venue_name}</p>{data.address && <p className="mt-1 text-xs leading-5 opacity-65">{data.address}</p>}{mapsUrl && <a className="mt-3 inline-flex rounded-full px-4 py-2 text-xs font-semibold" style={{ backgroundColor: accent, color: primary }} href={mapsUrl} target="_blank" rel="noreferrer">Buka lokasi di Google Maps</a>}</div></div>
           </div>
-          {data.quote_text && <p className="mt-9 whitespace-pre-line font-display text-base italic opacity-75">“{data.quote_text}”</p>}
+          {data.quote_text && <p className="mt-9 whitespace-pre-line font-display text-base italic opacity-75">“{data.quote_text}”</p>}\n          {guestName && guestToken && <GuestRsvpPanel token={guestToken} guestName={guestName} />}
           <p className="mt-7 whitespace-pre-line text-xs leading-6 opacity-65">{data.closing_text || "Merupakan kebahagiaan bagi kami apabila Anda berkenan hadir dan berbagi momen bersama."}</p>
           <div className="mx-auto my-7 h-px w-20" style={{ backgroundColor: accent }}/>
           <p className="text-xs opacity-65">Salam hangat,</p><p className="mt-1 font-display text-lg">{data.host_name || "Penyelenggara"}</p>
