@@ -72,6 +72,7 @@ export async function POST(request: NextRequest) {
       primary_color: safeColor(form.get("primaryColor"), "#173E33"),
       accent_color: safeColor(form.get("accentColor"), "#B89A62"),
       moment_label: String(form.get("momentLabel") || "Momen spesial").trim().slice(0, 40) || "Momen spesial",
+      guest_label: String(form.get("guestLabel") || "Undangan khusus untuk").trim().slice(0, 50) || "Undangan khusus untuk",
       opening_text: String(form.get("openingText") || "").trim().slice(0, 500),
       invitation_text: String(form.get("invitationText") || "").trim().slice(0, 1000),
       quote_text: String(form.get("quoteText") || "").trim().slice(0, 500),
