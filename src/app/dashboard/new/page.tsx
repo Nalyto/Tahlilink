@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowRight, BookOpen, CalendarDays, Check, Clock3, Flower2, Heart, MapPin, Menu, MoveUpRight, ShieldCheck, Sparkles, X } from "lucide-react";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
 
@@ -12,6 +13,7 @@ const templates = [
 ];
 
 export default function Home() {
+  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [showBuilder, setShowBuilder] = useState(false);
   const [template, setTemplate] = useState("classic");
@@ -24,6 +26,19 @@ export default function Home() {
   const [publishedEditUrl, setPublishedEditUrl] = useState("");
   const [publishError, setPublishError] = useState("");
   const selectedTemplate = useMemo(() => templates.find((item) => item.id === template)!, [template]);
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const supabase = getSupabaseBrowser();
+        let { data: { session } } = await supabase.auth.getSession();
+        if (!session) session = (await supabase.auth.refreshSession()).data.session;
+        if (active && !session) router.replace("/login");
+      } catch { if (active) router.replace("/login"); }
+    })();
+    return () => { active = false; };
+  }, [router]);
+
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("create") === "1") {
