@@ -48,3 +48,7 @@ alter table public.invitations alter column cover_image_url drop not null;
 
 -- Optional editable eyebrow label shown above the event title.
 alter table public.invitations add column if not exists moment_label text default 'Momen spesial';
+
+-- Account ownership for invitation dashboard.
+alter table public.invitations add column if not exists owner_id uuid references auth.users(id) on delete set null;
+create index if not exists invitations_owner_created_idx on public.invitations (owner_id, created_at desc);
