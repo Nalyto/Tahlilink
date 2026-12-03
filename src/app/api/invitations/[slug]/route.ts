@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import { getRequestUser } from "@/lib/auth-server";
 
 export const runtime = "nodejs";
 type Context = { params: Promise<{ slug: string }> };
@@ -28,7 +29,10 @@ export async function GET(request: NextRequest, {params}:Context) {
   const supabase=getSupabaseAdmin();
   if(!supabase) return NextResponse.json({error:"Database belum dikonfigurasi."},{status:503});
   const key=request.nextUrl.searchParams.get("key") || "";
-  if(!await authorized(supabase,slug,key)) return NextResponse.json({error:"Link edit tidak valid atau sudah tidak berlaku."},{status:403});
+  const user=await getRequestUser(request);
+  let allowed=await authorized(supabase,slug,key);
+  if(!allowed && user){const {data:owned}=await supabase.from("invitations").select("slug").eq("slug",slug).eq("owner_id",user.id).maybeSingle();allowed=Boolean(owned);}
+  if(!allowed) return NextResponse.json({error:"Akses edit ditolak. Login dengan akun pemilik atau gunakan link edit rahasia."},{status:403});
   const {data,error}=await supabase.from("invitations").select(fields).eq("slug",slug).maybeSingle();
   if(error || !data) return NextResponse.json({error:"Undangan tidak ditemukan."},{status:404});
   return NextResponse.json({invitation:data});
@@ -41,7 +45,10 @@ export async function PUT(request:NextRequest,{params}:Context) {
   let form:FormData;
   try { form=await request.formData(); } catch { return NextResponse.json({error:"Data edit tidak valid."},{status:400}); }
   const key=String(form.get("key") || "");
-  if(!await authorized(supabase,slug,key)) return NextResponse.json({error:"Akses edit ditolak. Periksa tautan edit kamu."},{status:403});
+  const user=await getRequestUser(request);
+  let allowed=await authorized(supabase,slug,key);
+  if(!allowed && user){const {data:owned}=await supabase.from("invitations").select("slug").eq("slug",slug).eq("owner_id",user.id).maybeSingle();allowed=Boolean(owned);}
+  if(!allowed) return NextResponse.json({error:"Akses edit ditolak. Login dengan akun pemilik atau gunakan link edit rahasia."},{status:403});
 
   const deceased=String(form.get("deceased") || "").trim();
   const event=String(form.get("event") || "");
