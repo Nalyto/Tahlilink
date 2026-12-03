@@ -4,7 +4,7 @@ import { getRequestUser } from "@/lib/auth-server";
 
 export const runtime = "nodejs";
 type Context = { params: Promise<{ slug: string }> };
-const fields = "slug,deceased_name,host_name,event_type,event_date,event_time,venue_name,address,maps_url,template_id,layout_id,primary_color,accent_color,opening_text,invitation_text,quote_text,closing_text,moment_label,cover_image_url,gallery_urls,status";
+const fields = "slug,deceased_name,host_name,event_type,event_date,event_time,venue_name,address,maps_url,template_id,layout_id,primary_color,accent_color,opening_text,invitation_text,quote_text,closing_text,moment_label,guest_label,cover_image_url,gallery_urls,status";
 
 async function upload(supabase: any, file: FormDataEntryValue | null, slug: string, name: string) {
   if (!(file instanceof File) || file.size === 0) return null;
@@ -73,6 +73,7 @@ export async function PUT(request:NextRequest,{params}:Context) {
       layout_id:["classic","editorial","photo"].includes(String(form.get("layout")))?String(form.get("layout")):"classic",
       primary_color:color(form.get("primaryColor"),"#173E33"),accent_color:color(form.get("accentColor"),"#B89A62"),
       moment_label:String(form.get("momentLabel")||"Momen spesial").trim().slice(0,40)||"Momen spesial",
+      guest_label:String(form.get("guestLabel")||"Undangan khusus untuk").trim().slice(0,50)||"Undangan khusus untuk",
       opening_text:String(form.get("openingText")||"").trim().slice(0,500),
       invitation_text:String(form.get("invitationText")||"").trim().slice(0,1000),
       quote_text:String(form.get("quoteText")||"").trim().slice(0,500),
