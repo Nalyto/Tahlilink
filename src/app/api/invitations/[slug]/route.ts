@@ -54,8 +54,8 @@ export async function PUT(request:NextRequest,{params}:Context) {
   const event=String(form.get("event") || "");
   const date=String(form.get("date") || "");
   const venue=String(form.get("venue") || "").trim();
-  const allowed=["Pernikahan","Ulang Tahun","Aqiqah","Khitanan","Tahlilan","Haul","Doa Bersama","Yasinan","Pengajian","Wisuda","Gathering","Acara Keluarga","Acara Perusahaan"];
-  if(!deceased || deceased.length>180 || !allowed.includes(event) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || !venue || venue.length>180)
+  const allowedEvents=["Pernikahan","Ulang Tahun","Aqiqah","Khitanan","Tahlilan","Haul","Doa Bersama","Yasinan","Pengajian","Wisuda","Gathering","Acara Keluarga","Acara Perusahaan"];
+  if(!deceased || deceased.length>180 || !allowedEvents.includes(event) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || !venue || venue.length>180)
     return NextResponse.json({error:"Nama acara, jenis acara, tanggal, dan tempat wajib diisi dengan benar."},{status:400});
 
   try {
