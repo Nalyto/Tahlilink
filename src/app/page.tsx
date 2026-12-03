@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { ArrowRight, BookOpen, CalendarDays, Check, Clock3, Flower2, Heart, MapPin, Menu, MoveUpRight, ShieldCheck, Sparkles, X } from "lucide-react";
+import { getSupabaseBrowser } from "@/lib/supabase-browser";
 
 const eventTypes = ["Pernikahan", "Ulang Tahun", "Aqiqah", "Khitanan", "Tahlilan", "Haul", "Doa Bersama", "Yasinan", "Pengajian", "Wisuda", "Gathering", "Acara Keluarga", "Acara Perusahaan"];
 const templates = [
@@ -35,7 +36,10 @@ export default function Home() {
       galleryFiles.forEach((file) => payload.append("gallery", file));
       const totalImageBytes = (coverFile?.size || 0) + galleryFiles.reduce((sum, file) => sum + file.size, 0);
       if (totalImageBytes > 4 * 1024 * 1024) throw new Error("Ukuran total foto maksimal 4 MB agar proses upload stabil.");
-      const response = await fetch("/api/invitations", { method: "POST", body: payload });
+      const supabase = getSupabaseBrowser();
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) { window.location.href = "/login"; return; }
+      const response = await fetch("/api/invitations", { method: "POST", body: payload, headers: { Authorization: "Bearer " + session.access_token } });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Undangan belum berhasil diterbitkan.");
       setPublishedUrl(result.url);
@@ -53,11 +57,11 @@ export default function Home() {
       <header className="relative z-20 border-b border-forest/10 bg-ivory/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 md:px-8">
           <a href="#" className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-forest text-gold"><Flower2 size={21}/></div><div><div className="font-display text-2xl font-bold tracking-[.12em] text-forest">T.E.M.U</div><div className="text-[9px] uppercase tracking-[.24em] text-moss">Digital invitation platform</div></div></a>
-          <nav className="hidden items-center gap-9 text-sm text-ink/75 md:flex"><a href="#fitur" className="transition hover:text-forest">Fitur</a><a href="#template" className="transition hover:text-forest">Template</a><a href="#cara-kerja" className="transition hover:text-forest">Cara kerja</a></nav>
+          <nav className="hidden items-center gap-7 text-sm text-ink/75 md:flex"><a href="#fitur" className="transition hover:text-forest">Fitur</a><a href="#template" className="transition hover:text-forest">Template</a><a href="#cara-kerja" className="transition hover:text-forest">Cara kerja</a><a href="/login" className="font-semibold text-forest">Login / Daftar</a><a href="/dashboard" className="font-semibold text-forest">Dashboard</a></nav>
           <div className="hidden md:block"><button onClick={() => setShowBuilder(true)} className="rounded-full bg-forest px-5 py-3 text-sm font-semibold text-white transition hover:bg-moss">Buat Undangan <ArrowRight className="ml-2 inline" size={15}/></button></div>
           <button className="text-forest md:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label="Buka menu">{menuOpen ? <X/> : <Menu/>}</button>
         </div>
-        {menuOpen && <div className="border-t border-forest/10 bg-ivory px-5 py-4 md:hidden"><div className="flex flex-col gap-4 text-sm"><a href="#fitur" onClick={() => setMenuOpen(false)}>Fitur</a><a href="#template" onClick={() => setMenuOpen(false)}>Template</a><a href="#cara-kerja" onClick={() => setMenuOpen(false)}>Cara kerja</a><button onClick={() => {setMenuOpen(false);setShowBuilder(true)}} className="rounded-full bg-forest px-5 py-3 text-white">Buat Undangan</button></div></div>}
+        {menuOpen && <div className="border-t border-forest/10 bg-ivory px-5 py-4 md:hidden"><div className="flex flex-col gap-4 text-sm"><a href="#fitur" onClick={() => setMenuOpen(false)}>Fitur</a><a href="#template" onClick={() => setMenuOpen(false)}>Template</a><a href="#cara-kerja" onClick={() => setMenuOpen(false)}>Cara kerja</a><a href="/login">Login / Daftar</a><a href="/dashboard">Dashboard</a><button onClick={() => {setMenuOpen(false);setShowBuilder(true)}} className="rounded-full bg-forest px-5 py-3 text-white">Buat Undangan</button></div></div>}
       </header>
 
       <section className="relative">
