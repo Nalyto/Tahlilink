@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
       invitation_text: String(form.get("invitationText") || "").trim().slice(0, 1000),
       quote_text: String(form.get("quoteText") || "").trim().slice(0, 500),
       closing_text: String(form.get("closingText") || "").trim().slice(0, 500),
-      cover_image_url: coverUrl,
+      cover_image_url: coverUrl || "",
       gallery_urls: galleryUrls,
       status: "published",
     };
