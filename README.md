@@ -1,8 +1,8 @@
-# Tahlilink
+# T.E.M.U
 
-**Buat undangan, bagikan doa, satukan keluarga.**
+**Satu undangan, banyak pertemuan.**
 
-Tahlilink adalah platform undangan digital mandiri untuk tahlilan, haul, doa bersama, yasinan, dan pengajian keluarga.
+T.E.M.U adalah platform undangan digital mandiri untuk berbagai momen: pernikahan, ulang tahun, acara keluarga, keagamaan, hingga acara profesional.
 
 ## Tech stack
 
@@ -55,7 +55,7 @@ Tahlilink adalah platform undangan digital mandiri untuk tahlilan, haul, doa ber
 
 ## Design direction
 
-Islamic Modern Editorial: forest green, ivory, muted gold, dan sage; judul serif editorial; ornamen geometris secukupnya; desain mobile-first.
+Modern Local Editorial: forest green, warm ivory, muted gold, dan sage; tipografi editorial; layout lapang; aksen grafis minimal; desain mobile-first.
 
 ## Important
 
