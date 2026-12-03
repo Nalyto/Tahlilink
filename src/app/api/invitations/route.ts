@@ -27,11 +27,11 @@ export async function POST(request: NextRequest) {
   const event = typeof body.event === "string" ? body.event.trim() : "";
   const date = typeof body.date === "string" ? body.date : "";
   const venue = typeof body.venue === "string" ? body.venue.trim() : "";
-  const allowedEvents = ["Tahlilan 3 Hari", "Tahlilan 7 Hari", "Tahlilan 40 Hari", "Tahlilan 100 Hari", "Tahlilan 1000 Hari", "Haul", "Doa Bersama", "Yasinan", "Pengajian"];
+  const allowedEvents = ["Pernikahan", "Ulang Tahun", "Aqiqah", "Khitanan", "Tahlilan", "Haul", "Doa Bersama", "Yasinan", "Pengajian", "Wisuda", "Gathering", "Acara Keluarga", "Acara Perusahaan"];
   const parsedDate = new Date(date + "T00:00:00");
 
   if (!isText(deceased, 180) || !allowedEvents.includes(event) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(parsedDate.getTime()) || !isText(venue, 180)) {
-    return NextResponse.json({ error: "Lengkapi nama almarhum, jenis acara, tanggal, dan nama tempat dengan benar." }, { status: 400 });
+    return NextResponse.json({ error: "Lengkapi nama acara atau orang yang dirayakan, jenis acara, tanggal, dan nama tempat dengan benar." }, { status: 400 });
   }
 
   const template = ["classic", "ivory", "traditional"].includes(String(body.template)) ? String(body.template) : "classic";
@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
 
   const { error } = await supabase.from("invitations").insert(payload);
   if (error) {
-    console.error("Tahlilink invitation insert failed:", error.message);
+    console.error("T.E.M.U invitation insert failed:", error.message);
     return NextResponse.json({ error: "Undangan gagal disimpan. Pastikan tabel database sudah dibuat dan coba lagi." }, { status: 500 });
   }
 
