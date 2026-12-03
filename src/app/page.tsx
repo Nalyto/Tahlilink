@@ -16,9 +16,31 @@ export default function Home() {
   const [template, setTemplate] = useState("classic");
   const [form, setForm] = useState({ deceased: "", host: "", event: "Tahlilan 7 Hari", date: "", time: "19:00", venue: "", address: "" });
   const [submitted, setSubmitted] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const [publishedUrl, setPublishedUrl] = useState("");
+  const [publishError, setPublishError] = useState("");
   const selectedTemplate = useMemo(() => templates.find((item) => item.id === template)!, [template]);
   function update(key: keyof typeof form, value: string) { setForm((current) => ({ ...current, [key]: value })); }
-  function submit(event: React.FormEvent<HTMLFormElement>) { event.preventDefault(); setSubmitted(true); }
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPublishing(true);
+    setPublishError("");
+    try {
+      const response = await fetch("/api/invitations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, template }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Undangan belum berhasil diterbitkan.");
+      setPublishedUrl(result.url);
+      setSubmitted(true);
+    } catch (error) {
+      setPublishError(error instanceof Error ? error.message : "Terjadi kesalahan. Coba lagi.");
+    } finally {
+      setPublishing(false);
+    }
+  }
 
   return (
     <main className="min-h-screen overflow-hidden">
@@ -68,10 +90,10 @@ export default function Home() {
 
       {showBuilder && <div className="fixed inset-0 z-50 flex items-end justify-center bg-forest/55 p-0 backdrop-blur-sm sm:items-center sm:p-5" onMouseDown={(e) => {if(e.target === e.currentTarget){setShowBuilder(false);setSubmitted(false)}}}><div className="max-h-[94vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-ivory p-6 shadow-2xl sm:rounded-3xl sm:p-8">
         <div className="flex items-start justify-between"><div><p className="text-[10px] font-bold uppercase tracking-[.25em] text-gold">Mulai undanganmu</p><h2 className="mt-2 font-display text-3xl text-forest">Informasi acara</h2><p className="mt-2 text-sm text-ink/55">Isi detail dasar untuk menyiapkan undangan.</p></div><button onClick={() => {setShowBuilder(false);setSubmitted(false)}} aria-label="Tutup" className="rounded-full border border-forest/15 p-2 text-forest"><X size={18}/></button></div>
-        {submitted ? <div className="mt-8 rounded-2xl border border-moss/20 bg-sage/50 p-6"><div className="flex h-12 w-12 items-center justify-center rounded-full bg-forest text-white"><Check/></div><h3 className="mt-4 font-display text-2xl text-forest">Informasi berhasil disiapkan!</h3><p className="mt-2 text-sm leading-6 text-ink/65">Ini masih tahap prototipe. Data belum disimpan atau dipublikasikan. Fondasi berikutnya adalah menghubungkan formulir ke database agar undangan mendapatkan tautan unik.</p><button onClick={() => setSubmitted(false)} className="mt-5 rounded-full bg-forest px-5 py-3 text-sm font-semibold text-white">Edit informasi</button></div> : <form onSubmit={submit} className="mt-7 space-y-5">
+        {submitted ? <div className="mt-8 rounded-2xl border border-moss/20 bg-sage/50 p-6"><div className="flex h-12 w-12 items-center justify-center rounded-full bg-forest text-white"><Check/></div><h3 className="mt-4 font-display text-2xl text-forest">Informasi berhasil disiapkan!</h3><p className="mt-2 text-sm leading-6 text-ink/65">Undanganmu sudah diterbitkan. Salin tautan ini dan bagikan kepada keluarga serta kerabat.</p><div className="mt-4 break-all rounded-xl border border-forest/10 bg-white p-3 text-sm text-forest">{publishedUrl}</div><div className="mt-4 flex flex-wrap gap-2"><a href={publishedUrl} target="_blank" rel="noreferrer" className="rounded-full bg-forest px-5 py-3 text-sm font-semibold text-white">Lihat undangan</a><a href={`https://wa.me/?text=${encodeURIComponent("Assalamu’alaikum, kami mengundang Bapak/Ibu/Saudara/i untuk hadir. " + publishedUrl)}`} target="_blank" rel="noreferrer" className="rounded-full border border-forest/20 px-5 py-3 text-sm font-semibold text-forest">Bagikan WhatsApp</a></div><button onClick={() => {setSubmitted(false);setPublishedUrl("");setForm({ deceased: "", host: "", event: "Tahlilan 7 Hari", date: "", time: "19:00", venue: "", address: "" });}} className="mt-5 text-xs font-semibold text-forest underline">Buat undangan baru</button></div> : <form onSubmit={submit} className="mt-7 space-y-5">
           <div className="grid gap-4 sm:grid-cols-2"><label className="block sm:col-span-2"><span className="mb-2 block text-xs font-semibold text-forest">Nama almarhum / almarhumah *</span><input required value={form.deceased} onChange={(e) => update("deceased",e.target.value)} placeholder="Contoh: Alm. H. Ahmad bin Abdullah" className="w-full rounded-xl border border-forest/15 bg-white px-4 py-3 text-sm outline-none transition focus:border-moss"/></label><label className="block"><span className="mb-2 block text-xs font-semibold text-forest">Nama keluarga / penyelenggara</span><input value={form.host} onChange={(e) => update("host",e.target.value)} placeholder="Keluarga besar..." className="w-full rounded-xl border border-forest/15 bg-white px-4 py-3 text-sm outline-none focus:border-moss"/></label><label className="block"><span className="mb-2 block text-xs font-semibold text-forest">Jenis acara *</span><select value={form.event} onChange={(e) => update("event",e.target.value)} className="w-full rounded-xl border border-forest/15 bg-white px-4 py-3 text-sm outline-none focus:border-moss">{eventTypes.map((type) => <option key={type}>{type}</option>)}</select></label><label className="block"><span className="mb-2 block text-xs font-semibold text-forest">Tanggal acara *</span><input required type="date" value={form.date} onChange={(e) => update("date",e.target.value)} className="w-full rounded-xl border border-forest/15 bg-white px-4 py-3 text-sm outline-none focus:border-moss"/></label><label className="block"><span className="mb-2 block text-xs font-semibold text-forest">Waktu acara</span><input type="time" value={form.time} onChange={(e) => update("time",e.target.value)} className="w-full rounded-xl border border-forest/15 bg-white px-4 py-3 text-sm outline-none focus:border-moss"/></label><label className="block"><span className="mb-2 block text-xs font-semibold text-forest">Nama tempat *</span><input required value={form.venue} onChange={(e) => update("venue",e.target.value)} placeholder="Contoh: Kediaman keluarga" className="w-full rounded-xl border border-forest/15 bg-white px-4 py-3 text-sm outline-none focus:border-moss"/></label><label className="block"><span className="mb-2 block text-xs font-semibold text-forest">Alamat lengkap</span><input value={form.address} onChange={(e) => update("address",e.target.value)} placeholder="Jalan, kelurahan, kota..." className="w-full rounded-xl border border-forest/15 bg-white px-4 py-3 text-sm outline-none focus:border-moss"/></label></div>
           <div><span className="mb-3 block text-xs font-semibold text-forest">Pilih desain awal</span><div className="grid grid-cols-3 gap-2">{templates.map((item) => <button type="button" key={item.id} onClick={() => setTemplate(item.id)} className={`rounded-xl border p-3 text-left transition ${template === item.id ? "border-forest bg-sage/60 ring-1 ring-forest" : "border-forest/15 bg-white"}`}><span className={`mb-3 block h-7 rounded-md ${item.tone === "green" ? "bg-forest" : item.tone === "ivory" ? "bg-[#ede6d2]" : "bg-[#bba184]"}`}/><span className="block text-[11px] font-semibold text-forest">{item.name}</span></button>)}</div><p className="mt-2 text-[11px] text-ink/50">Terpilih: {selectedTemplate.name}</p></div>
-          <button type="submit" className="w-full rounded-full bg-forest px-6 py-4 text-sm font-semibold text-white transition hover:bg-moss">Lanjutkan <ArrowRight className="ml-2 inline" size={16}/></button><p className="text-center text-[10px] leading-5 text-ink/45">Prototipe awal · Data belum dikirim atau disimpan ke server.</p>
+          <button type="submit" disabled={publishing} className="w-full rounded-full bg-forest px-6 py-4 text-sm font-semibold text-white transition hover:bg-moss disabled:cursor-wait disabled:opacity-60">{publishing ? "Menerbitkan undangan..." : "Terbitkan undangan"} <ArrowRight className="ml-2 inline" size={16}/></button>{publishError && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs leading-5 text-red-700">{publishError}</p>}<p className="text-center text-[10px] leading-5 text-ink/45">Dengan menerbitkan, informasi acara akan dapat diakses oleh siapa pun yang memiliki tautannya.</p>
         </form>}
       </div></div>}
     </main>
