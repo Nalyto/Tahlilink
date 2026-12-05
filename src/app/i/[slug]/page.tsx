@@ -16,7 +16,7 @@ const themes: Record<string,{primary:string;accent:string;background:string;surf
   "traditional-jawa":{primary:"#593b2b",accent:"#c69b54",background:"#f3eadb",surface:"#fffaf1",ornament:"ꦱ"},
   "modern-chinese":{primary:"#8e2028",accent:"#e8c77a",background:"#fbefea",surface:"#fffaf4",ornament:"囍"}
 };
-const defaultOrder=["cover","opening","guest","title","details","quote","gallery","rsvp","footer"];
+const defaultOrder=["cover","opening","guest","title","details","quote","gallery","music","rsvp","footer"];
 export default async function InvitationPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ to?: string }> }) {
   const { slug } = await params; const { to: guestToken } = await searchParams;
   const supabase = getSupabaseAdmin();
