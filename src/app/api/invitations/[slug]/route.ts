@@ -53,10 +53,11 @@ export async function PUT(request:NextRequest,{params}:Context) {
 
   const deceased=String(form.get("deceased") || "").trim();
   const event=String(form.get("event") || "");
+  const selectedEvents=event.split(",").map((item)=>item.trim()).filter(Boolean);
   const date=String(form.get("date") || "");
   const venue=String(form.get("venue") || "").trim();
   const allowedEvents=["Pernikahan","Ulang Tahun","Aqiqah","Khitanan","Tahlilan","Haul","Doa Bersama","Yasinan","Pengajian","Wisuda","Gathering","Acara Keluarga","Acara Perusahaan"];
-  if(!deceased || deceased.length>180 || !allowedEvents.includes(event) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !venue || venue.length>180)
+  if(!deceased || deceased.length>180 || (selectedEvents.length===0 || selectedEvents.some((item)=>!allowedEvents.includes(item))) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !venue || venue.length>180)
     return NextResponse.json({error:"Nama acara, jenis acara, tanggal, dan tempat wajib diisi dengan benar."},{status:400});
 
   try {
@@ -68,7 +69,7 @@ export async function PUT(request:NextRequest,{params}:Context) {
     const closingInput=form.get("closingText");
     const closingText=typeof closingInput === "string" ? closingInput.trim().slice(0,500) : (old?.closing_text || DEFAULT_CLOSING_TEXT);
     const payload={
-      deceased_name:deceased, host_name:String(form.get("host")||"").trim().slice(0,180), event_type:event,
+      deceased_name:deceased, host_name:String(form.get("host")||"").trim().slice(0,180), event_type:selectedEvents.join(", "),
       event_date:date,event_time:/^([01]\d|2[0-3]):[0-5]\d$/.test(String(form.get("time")||""))?String(form.get("time")):null,
       venue_name:venue,address:String(form.get("address")||"").trim().slice(0,300),
       maps_url:String(form.get("mapsUrl")||"").trim().slice(0,1000),
