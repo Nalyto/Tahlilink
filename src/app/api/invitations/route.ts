@@ -87,7 +87,7 @@ export async function POST(request: NextRequest) {
       console.error("T.E.M.U invitation insert failed:", error.message);
       return NextResponse.json({ error: "Undangan gagal disimpan: " + error.message }, { status: 500 });
     }
-    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || request.nextUrl.origin;
+    const baseUrl = request.nextUrl.origin;
     return NextResponse.json({ slug, url: `${baseUrl}/i/${slug}`, editUrl: `${baseUrl}/edit/${slug}?key=${editToken}` }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Terjadi kesalahan saat mengunggah foto.";
