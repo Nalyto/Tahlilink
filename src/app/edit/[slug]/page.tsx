@@ -6,7 +6,7 @@ import Link from "next/link";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
 
 const eventTypes=["Pernikahan","Ulang Tahun","Aqiqah","Khitanan","Tahlilan","Haul","Doa Bersama","Yasinan","Pengajian","Wisuda","Gathering","Acara Keluarga","Acara Perusahaan"];
-const sectionItems=[["cover","Foto cover"],["opening","Salam pembuka"],["guest","Nama tamu"],["title","Judul acara"],["details","Detail acara"],["quote","Kutipan"],["gallery","Galeri foto"],["rsvp","Konfirmasi kehadiran"],["footer","Penutup & penyelenggara"]] as const;
+const sectionItems=[["cover","Foto cover"],["opening","Salam pembuka"],["guest","Nama tamu"],["title","Judul acara"],["details","Detail acara"],["quote","Kutipan"],["gallery","Galeri foto"],["music","Musik latar"],["rsvp","Konfirmasi kehadiran"],["footer","Penutup & penyelenggara"]] as const;
 const themeItems=[["batik-nusantara","Batik Nusantara","#4b2e22","#d2a45c"],["formal-elegance","Formal Elegance","#171717","#c8a96b"],["minimalist","Minimalist","#f4f0e8","#263b35"],["floral-romance","Floral Romance","#713f52","#e7b9c8"],["islamic-heritage","Islamic Heritage","#124c3c","#c7a65a"],["corporate-formal","Corporate Formal","#172d4b","#9eb6d1"],["modern-luxury","Modern Luxury","#211d2b","#c7a66a"],["traditional-jawa","Traditional Jawa","#593b2b","#c69b54"],["modern-chinese","Modern Chinese","#8e2028","#e8c77a"]] as const;
 type DesignConfig={order:string[];visible:Record<string,boolean>};
 type FormState={deceased:string;host:string;event:string;date:string;time:string;venue:string;address:string;mapsUrl:string;openingText:string;momentLabel:string;guestLabel:string;invitationText:string;quoteText:string;closingText:string;primaryColor:string;accentColor:string;layout:string;template:string};
