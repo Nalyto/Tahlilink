@@ -36,11 +36,12 @@ export async function POST(request: NextRequest) {
 
   const deceased = String(form.get("deceased") || "").trim();
   const event = String(form.get("event") || "").trim();
+  const selectedEvents = event.split(",").map((item) => item.trim()).filter(Boolean);
   const date = String(form.get("date") || "");
   const venue = String(form.get("venue") || "").trim();
   const allowedEvents = ["Pernikahan", "Ulang Tahun", "Aqiqah", "Khitanan", "Tahlilan", "Haul", "Doa Bersama", "Yasinan", "Pengajian", "Wisuda", "Gathering", "Acara Keluarga", "Acara Perusahaan"];
   const parsedDate = new Date(date + "T00:00:00");
-  if (!isText(deceased, 180) || !allowedEvents.includes(event) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(parsedDate.getTime()) || !isText(venue, 180)) {
+  if (!isText(deceased, 180) || (selectedEvents.length === 0 || selectedEvents.some((item) => !allowedEvents.includes(item))) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(parsedDate.getTime()) || !isText(venue, 180)) {
     return NextResponse.json({ error: "Lengkapi nama acara, jenis acara, tanggal, dan nama tempat dengan benar." }, { status: 400 });
   }
 
@@ -61,7 +62,7 @@ export async function POST(request: NextRequest) {
       edit_token: editToken,
       deceased_name: deceased,
       host_name: String(form.get("host") || "").trim().slice(0, 180),
-      event_type: event,
+      event_type: selectedEvents.join(", "),
       event_date: date,
       event_time: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(form.get("time") || "")) ? String(form.get("time")) : null,
       venue_name: venue,
