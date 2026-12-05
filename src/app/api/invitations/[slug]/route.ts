@@ -83,9 +83,11 @@ export async function PUT(request:NextRequest,{params}:Context) {
       closing_text:closingText,
       cover_image_url:newCover || old?.cover_image_url || "", gallery_urls:gallery
     };
-    const {error}=await supabase.from("invitations").update(payload).eq("slug",slug);
+    // Edit selalu memperbarui record berdasarkan slug yang sudah ada; jangan pernah membuat slug baru.
+    const {data:updated,error}=await supabase.from("invitations").update(payload).eq("slug",slug).select("slug").single();
     if(error) throw new Error(error.message);
-    return NextResponse.json({ok:true,url:`${process.env.NEXT_PUBLIC_SITE_URL || request.nextUrl.origin}/i/${slug}`});
+    if(!updated || updated.slug !== slug) throw new Error("Link undangan tidak berubah. Perubahan belum dapat diverifikasi.");
+    return NextResponse.json({ok:true,slug:updated.slug,url:`${process.env.NEXT_PUBLIC_SITE_URL || request.nextUrl.origin}/i/${updated.slug}`});
   } catch(error) {
     return NextResponse.json({error:error instanceof Error?error.message:"Gagal menyimpan perubahan."},{status:400});
   }
