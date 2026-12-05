@@ -29,7 +29,7 @@ export default async function InvitationPage({ params, searchParams }: { params:
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([data.venue_name, data.address].filter(Boolean).join(", "))}` : null;
   const gallery = Array.isArray(data.gallery_urls) ? data.gallery_urls.filter((url: unknown) => typeof url === "string" && url.startsWith("https://")) : [];
   const isPhotoLayout = data.layout_id === "photo";
-  const shareText = `Halo! Kami mengundang Anda untuk menghadiri ${data.event_type}: ${data.deceased_name}. ${process.env.NEXT_PUBLIC_SITE_URL || ""}/i/${slug}`;
+  const shareText = `Halo! Kami mengundang Anda untuk menghadiri ${data.event_type}: ${data.deceased_name}. https://temu-digital.my.id/i/${slug}`;
 
   return (
     <main className="min-h-screen px-4 py-10 sm:py-16" style={{ backgroundColor: `${primary}18` }}>
