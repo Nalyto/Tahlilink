@@ -4,7 +4,7 @@ import { getRequestUser } from "@/lib/auth-server";
 
 export const runtime = "nodejs";
 type Context = { params: Promise<{ slug: string }> };
-const fields = "slug,deceased_name,host_name,event_type,event_date,event_time,venue_name,address,maps_url,template_id,layout_id,primary_color,accent_color,opening_text,invitation_text,quote_text,closing_text,moment_label,guest_label,cover_image_url,gallery_urls,status";
+const fields = "slug,deceased_name,host_name,event_type,event_date,event_time,venue_name,address,maps_url,template_id,layout_id,primary_color,accent_color,opening_text,invitation_text,quote_text,closing_text,moment_label,guest_label,cover_image_url,gallery_urls,status,theme_id,design_config,music_url";
 const DEFAULT_CLOSING_TEXT = "Merupakan kebahagiaan bagi kami apabila Anda berkenan hadir dan berbagi momen bersama.";
 
 async function upload(supabase: any, file: FormDataEntryValue | null, slug: string, name: string) {
@@ -16,6 +16,31 @@ async function upload(supabase: any, file: FormDataEntryValue | null, slug: stri
   if(error) throw new Error("Upload foto gagal: "+error.message);
   return supabase.storage.from("invitation-media").getPublicUrl(path).data.publicUrl as string;
 }
+
+async function uploadAudio(supabase: any, file: FormDataEntryValue | null, slug: string) {
+  if (!(file instanceof File) || file.size === 0) return null;
+  const allowed = ["audio/mpeg","audio/mp4","audio/aac","audio/ogg","audio/wav","audio/x-wav"];
+  if (!allowed.includes(file.type) || file.size > 10 * 1024 * 1024) throw new Error("Musik harus MP3, M4A, AAC, OGG, atau WAV maksimal 10 MB.");
+  const ext = file.type === "audio/mpeg" ? "mp3" : file.type === "audio/mp4" ? "m4a" : file.type === "audio/aac" ? "aac" : file.type === "audio/ogg" ? "ogg" : "wav";
+  const path = `${slug}/music-${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage.from("invitation-audio").upload(path, file, { contentType: file.type, upsert: false });
+  if (error) throw new Error("Upload musik gagal: " + error.message);
+  return supabase.storage.from("invitation-audio").getPublicUrl(path).data.publicUrl as string;
+}
+const SECTION_IDS = ["cover","opening","guest","title","details","quote","gallery","rsvp","footer"];
+function parseDesignConfig(raw: FormDataEntryValue | null) {
+  const fallback = { order: SECTION_IDS, visible: Object.fromEntries(SECTION_IDS.map(id => [id, true])) };
+  if (typeof raw !== "string") return fallback;
+  try {
+    const parsed = JSON.parse(raw);
+    const order = Array.isArray(parsed.order) ? parsed.order.filter((id: unknown) => SECTION_IDS.includes(String(id))) : SECTION_IDS;
+    const uniqueOrder = [...new Set(order)];
+    for (const id of SECTION_IDS) if (!uniqueOrder.includes(id)) uniqueOrder.push(id);
+    const visible = Object.fromEntries(SECTION_IDS.map(id => [id, parsed.visible?.[id] !== false]));
+    return { order: uniqueOrder, visible };
+  } catch { return fallback; }
+}
+
 function color(value: FormDataEntryValue | null, fallback: string) {
   return typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback;
 }
@@ -61,14 +86,21 @@ export async function PUT(request:NextRequest,{params}:Context) {
     return NextResponse.json({error:"Nama acara, jenis acara, tanggal, dan tempat wajib diisi dengan benar."},{status:400});
 
   try {
-    const {data:old}=await supabase.from("invitations").select("cover_image_url,gallery_urls,closing_text").eq("slug",slug).single();
+    const {data:old}=await supabase.from("invitations").select("cover_image_url,gallery_urls,closing_text,music_url").eq("slug",slug).single();
     const newCover=await upload(supabase,form.get("cover"),slug,"cover");
+    const newMusic=await uploadAudio(supabase,form.get("music"),slug);
     const galleryFiles=form.getAll("gallery").filter((x):x is File=>x instanceof File && x.size>0).slice(0,8);
     let gallery=Array.isArray(old?.gallery_urls)?old.gallery_urls:[];
     if(galleryFiles.length){ gallery=[]; for(let i=0;i<galleryFiles.length;i++){const url=await upload(supabase,galleryFiles[i],slug,`gallery-${i+1}`);if(url)gallery.push(url);} }
     const closingInput=form.get("closingText");
     const closingText=typeof closingInput === "string" ? closingInput.trim().slice(0,500) : (old?.closing_text || DEFAULT_CLOSING_TEXT);
+    const themes = ["batik-nusantara","formal-elegance","minimalist","floral-romance","islamic-heritage","corporate-formal","modern-luxury","traditional-jawa","modern-chinese"];
+    const selectedTheme = String(form.get("theme") || "minimalist");
+    const designConfig = parseDesignConfig(form.get("designConfig"));
     const payload={
+      theme_id: themes.includes(selectedTheme) ? selectedTheme : "minimalist",
+      design_config: designConfig,
+      music_url: newMusic || old?.music_url || "",
       deceased_name:deceased, host_name:String(form.get("host")||"").trim().slice(0,180), event_type:selectedEvents.join(", "),
       event_date:date,event_time:/^([01]\d|2[0-3]):[0-5]\d$/.test(String(form.get("time")||""))?String(form.get("time")):null,
       venue_name:venue,address:String(form.get("address")||"").trim().slice(0,300),
