@@ -86,7 +86,7 @@ export default function Home() {
     <main className="min-h-screen overflow-hidden">
       <header className="relative z-20 border-b border-forest/10 bg-ivory/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 md:px-8">
-          <a href="#" className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-forest text-gold"><Flower2 size={21}/></div><div><div className="font-display text-2xl font-bold tracking-[.12em] text-forest">T.E.M.U</div><div className="text-[9px] uppercase tracking-[.24em] text-moss">Digital invitation platform</div></div></a>
+          <a href="#" className="flex items-center gap-3"><img src="/temu-logo.svg" alt="T.E.M.U — Digital invitation platform" className="h-12 w-auto max-w-[220px] object-contain object-left"/></a>
           <nav className="hidden items-center gap-7 text-sm text-ink/75 md:flex"><a href="#fitur" className="transition hover:text-forest">Fitur</a><a href="#template" className="transition hover:text-forest">Template</a><a href="#cara-kerja" className="transition hover:text-forest">Cara kerja</a><a href="/login" className="font-semibold text-forest">Login / Daftar</a><a href="/dashboard" className="font-semibold text-forest">Dashboard</a></nav>
           <div className="hidden md:block"><button onClick={() => setShowBuilder(true)} className="rounded-full bg-forest px-5 py-3 text-sm font-semibold text-white transition hover:bg-moss">Buat Undangan <ArrowRight className="ml-2 inline" size={15}/></button></div>
           <button className="text-forest md:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label="Buka menu">{menuOpen ? <X/> : <Menu/>}</button>
