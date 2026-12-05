@@ -88,7 +88,7 @@ alter table public.invitations add column if not exists guest_label text not nul
 
 -- T.E.M.U. Customization Studio: theme, reorderable sections, and owner-uploaded music.
 alter table public.invitations add column if not exists theme_id text not null default 'minimalist';
-alter table public.invitations add column if not exists design_config jsonb not null default '{"order":["cover","opening","guest","title","details","quote","gallery","rsvp","footer"],"visible":{"cover":true,"opening":true,"guest":true,"title":true,"details":true,"quote":true,"gallery":true,"rsvp":true,"footer":true}}'::jsonb;
+alter table public.invitations add column if not exists design_config jsonb not null default '{"order":["cover","opening","guest","title","details","quote","gallery","music","rsvp","footer"],"visible":{"cover":true,"opening":true,"guest":true,"title":true,"details":true,"quote":true,"gallery":true,"music":true,"rsvp":true,"footer":true}}'::jsonb;
 alter table public.invitations add column if not exists music_url text not null default '';
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('invitation-audio', 'invitation-audio', true, 10485760, array['audio/mpeg','audio/mp4','audio/aac','audio/ogg','audio/wav','audio/x-wav'])
