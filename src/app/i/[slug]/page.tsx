@@ -26,8 +26,8 @@ export default async function InvitationPage({ params, searchParams }: { params:
   let guestName: string | null = null;
   if (guestToken) { const { data: guest } = await supabase.from("invitation_guests").select("guest_name").eq("guest_token", guestToken).eq("invitation_id", data.id).maybeSingle(); if (guest) guestName = guest.guest_name; }
   const theme=themes[data.theme_id]||themes.minimalist;
-  const primary=/^#[0-9a-fA-F]{6}$/.test(data.primary_color||"")&&data.theme_id==="minimalist"?data.primary_color:theme.primary;
-  const accent=/^#[0-9a-fA-F]{6}$/.test(data.accent_color||"")&&data.theme_id==="minimalist"?data.accent_color:theme.accent;
+  const primary=/^#[0-9a-fA-F]{6}$/.test(data.primary_color||"")?data.primary_color:theme.primary;
+  const accent=/^#[0-9a-fA-F]{6}$/.test(data.accent_color||"")?data.accent_color:theme.accent;
   const date=dateFormatter.format(new Date(`${data.event_date}T00:00:00`));
   const mapsUrl=data.maps_url?.startsWith("https://")?data.maps_url:data.address?`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([data.venue_name,data.address].filter(Boolean).join(", "))}`:null;
   const gallery=Array.isArray(data.gallery_urls)?data.gallery_urls.filter((url:unknown)=>typeof url==="string"&&url.startsWith("https://")):[];
