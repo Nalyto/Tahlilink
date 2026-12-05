@@ -54,7 +54,7 @@ export default async function InvitationPage({ params, searchParams }: { params:
             <div className="flex items-start gap-4 rounded-2xl border border-current/10 bg-white/5 p-4"><MapPin className="mt-1 shrink-0" style={{ color: accent }} size={19}/><div><p className="text-[9px] uppercase tracking-[.2em] opacity-55">Lokasi acara</p><p className="mt-1 text-sm font-semibold">{data.venue_name}</p>{data.address && <p className="mt-1 text-xs leading-5 opacity-65">{data.address}</p>}{mapsUrl && <a className="mt-3 inline-flex rounded-full px-4 py-2 text-xs font-semibold" style={{ backgroundColor: accent, color: primary }} href={mapsUrl} target="_blank" rel="noreferrer">Buka lokasi di Google Maps</a>}</div></div>
           </div>
           {data.quote_text && <p className="mt-9 whitespace-pre-line font-display text-base italic opacity-75">“{data.quote_text}”</p>}
-          <p className="mt-7 whitespace-pre-line text-xs leading-6 opacity-65">{data.closing_text || "Merupakan kebahagiaan bagi kami apabila Anda berkenan hadir dan berbagi momen bersama."}</p>
+          {data.closing_text?.trim() && <p className="mt-7 whitespace-pre-line text-xs leading-6 opacity-65">{data.closing_text}</p>}
           <div className="mx-auto my-7 h-px w-20" style={{ backgroundColor: accent }}/>
           <p className="text-xs opacity-65">Salam hangat,</p><p className="mt-1 font-display text-lg">{data.host_name || "Penyelenggara"}</p>
           {guestName && guestToken && <GuestRsvpPanel token={guestToken} guestName={guestName} />}
