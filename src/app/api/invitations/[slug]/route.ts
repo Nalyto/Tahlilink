@@ -5,6 +5,7 @@ import { getRequestUser } from "@/lib/auth-server";
 export const runtime = "nodejs";
 type Context = { params: Promise<{ slug: string }> };
 const fields = "slug,deceased_name,host_name,event_type,event_date,event_time,venue_name,address,maps_url,template_id,layout_id,primary_color,accent_color,opening_text,invitation_text,quote_text,closing_text,moment_label,guest_label,cover_image_url,gallery_urls,status";
+const DEFAULT_CLOSING_TEXT = "Merupakan kebahagiaan bagi kami apabila Anda berkenan hadir dan berbagi momen bersama.";
 
 async function upload(supabase: any, file: FormDataEntryValue | null, slug: string, name: string) {
   if (!(file instanceof File) || file.size === 0) return null;
@@ -55,18 +56,20 @@ export async function PUT(request:NextRequest,{params}:Context) {
   const date=String(form.get("date") || "");
   const venue=String(form.get("venue") || "").trim();
   const allowedEvents=["Pernikahan","Ulang Tahun","Aqiqah","Khitanan","Tahlilan","Haul","Doa Bersama","Yasinan","Pengajian","Wisuda","Gathering","Acara Keluarga","Acara Perusahaan"];
-  if(!deceased || deceased.length>180 || !allowedEvents.includes(event) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !venue || venue.length>180)
+  if(!deceased || deceased.length>180 || !allowedEvents.includes(event) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || !venue || venue.length>180)
     return NextResponse.json({error:"Nama acara, jenis acara, tanggal, dan tempat wajib diisi dengan benar."},{status:400});
 
   try {
-    const {data:old}=await supabase.from("invitations").select("cover_image_url,gallery_urls").eq("slug",slug).single();
+    const {data:old}=await supabase.from("invitations").select("cover_image_url,gallery_urls,closing_text").eq("slug",slug).single();
     const newCover=await upload(supabase,form.get("cover"),slug,"cover");
     const galleryFiles=form.getAll("gallery").filter((x):x is File=>x instanceof File && x.size>0).slice(0,8);
     let gallery=Array.isArray(old?.gallery_urls)?old.gallery_urls:[];
     if(galleryFiles.length){ gallery=[]; for(let i=0;i<galleryFiles.length;i++){const url=await upload(supabase,galleryFiles[i],slug,`gallery-${i+1}`);if(url)gallery.push(url);} }
+    const closingInput=form.get("closingText");
+    const closingText=typeof closingInput === "string" ? closingInput.trim().slice(0,500) : (old?.closing_text || DEFAULT_CLOSING_TEXT);
     const payload={
       deceased_name:deceased, host_name:String(form.get("host")||"").trim().slice(0,180), event_type:event,
-      event_date:date,event_time:/^([01]\d|2[0-3]):[0-5]\d$/.test(String(form.get("time")||""))?String(form.get("time")):null,
+      event_date:date,event_time:/^([01]\\d|2[0-3]):[0-5]\\d$/.test(String(form.get("time")||""))?String(form.get("time")):null,
       venue_name:venue,address:String(form.get("address")||"").trim().slice(0,300),
       maps_url:String(form.get("mapsUrl")||"").trim().slice(0,1000),
       template_id:["classic","ivory","traditional"].includes(String(form.get("template")))?String(form.get("template")):"classic",
@@ -77,7 +80,7 @@ export async function PUT(request:NextRequest,{params}:Context) {
       opening_text:String(form.get("openingText")||"").trim().slice(0,500),
       invitation_text:String(form.get("invitationText")||"").trim().slice(0,1000),
       quote_text:String(form.get("quoteText")||"").trim().slice(0,500),
-      closing_text:String(form.get("closingText")||"").trim().slice(0,500),
+      closing_text:closingText,
       cover_image_url:newCover || old?.cover_image_url || "", gallery_urls:gallery
     };
     const {error}=await supabase.from("invitations").update(payload).eq("slug",slug);
