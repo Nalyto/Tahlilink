@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
   const venue = String(form.get("venue") || "").trim();
   const allowedEvents = ["Pernikahan", "Ulang Tahun", "Aqiqah", "Khitanan", "Tahlilan", "Haul", "Doa Bersama", "Yasinan", "Pengajian", "Wisuda", "Gathering", "Acara Keluarga", "Acara Perusahaan"];
   const parsedDate = new Date(date + "T00:00:00");
-  if (!isText(deceased, 180) || !allowedEvents.includes(event) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(parsedDate.getTime()) || !isText(venue, 180)) {
+  if (!isText(deceased, 180) || !allowedEvents.includes(event) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || Number.isNaN(parsedDate.getTime()) || !isText(venue, 180)) {
     return NextResponse.json({ error: "Lengkapi nama acara, jenis acara, tanggal, dan nama tempat dengan benar." }, { status: 400 });
   }
 
@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
       host_name: String(form.get("host") || "").trim().slice(0, 180),
       event_type: event,
       event_date: date,
-      event_time: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(form.get("time") || "")) ? String(form.get("time")) : null,
+      event_time: /^([01]\\d|2[0-3]):[0-5]\\d$/.test(String(form.get("time") || "")) ? String(form.get("time")) : null,
       venue_name: venue,
       address: String(form.get("address") || "").trim().slice(0, 300),
       maps_url: String(form.get("mapsUrl") || "").trim().slice(0, 1000),
@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
       opening_text: String(form.get("openingText") || "").trim().slice(0, 500),
       invitation_text: String(form.get("invitationText") || "").trim().slice(0, 1000),
       quote_text: String(form.get("quoteText") || "").trim().slice(0, 500),
-      closing_text: String(form.get("closingText") || "").trim().slice(0, 500),
+      closing_text: String(form.get("closingText") || "").trim().slice(0, 500) || DEFAULT_CLOSING_TEXT,
       cover_image_url: coverUrl || "",
       gallery_urls: galleryUrls,
       status: "published",
@@ -93,3 +93,5 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: message }, { status: 400 });
   }
 }
+
+const DEFAULT_CLOSING_TEXT = "Merupakan kebahagiaan bagi kami apabila Anda berkenan hadir dan berbagi momen bersama.";
