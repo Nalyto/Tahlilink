@@ -27,7 +27,7 @@ async function uploadAudio(supabase: any, file: FormDataEntryValue | null, slug:
   if (error) throw new Error("Upload musik gagal: " + error.message);
   return supabase.storage.from("invitation-audio").getPublicUrl(path).data.publicUrl as string;
 }
-const SECTION_IDS = ["cover","opening","guest","title","details","quote","gallery","rsvp","footer"];
+const SECTION_IDS = ["cover","opening","guest","title","details","quote","gallery","music","rsvp","footer"];
 function parseDesignConfig(raw: FormDataEntryValue | null) {
   const fallback = { order: SECTION_IDS, visible: Object.fromEntries(SECTION_IDS.map(id => [id, true])) };
   if (typeof raw !== "string") return fallback;
